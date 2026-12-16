@@ -2,6 +2,8 @@
 
 基于 Cloudflare Workers 的语音处理服务：文字转语音（Microsoft Edge TTS）+ 语音转文字（硅基流动 SenseVoice），附带网页界面，API 兼容 OpenAI 格式。
 
+在线使用：<https://tts.xuerk.com>
+
 ## 目录
 
 - [功能](#功能)
@@ -56,7 +58,7 @@ npx wrangler deploy         # 或 npm run deploy
 
 ## API
 
-所有接口都支持 CORS。
+以下示例使用生产域名 `https://tts.xuerk.com`，本地开发时替换为 `http://localhost:8787`。所有接口都支持 CORS。
 
 ### 文字转语音
 
@@ -65,7 +67,7 @@ npx wrangler deploy         # 或 npm run deploy
 **JSON 请求**
 
 ```bash
-curl -X POST "http://localhost:8787/v1/audio/speech" \
+curl -X POST "https://tts.xuerk.com/v1/audio/speech" \
   -H "Content-Type: application/json" \
   -d '{"input": "你好，这是一个测试", "voice": "zh-CN-XiaoxiaoNeural", "speed": 1.0, "pitch": "0", "style": "general"}' \
   --output speech.mp3
@@ -90,7 +92,7 @@ SSML 至少需要包含 `<speak>` 根元素和 `<voice name="…">`：
 **上传 txt 文件**
 
 ```bash
-curl -X POST "http://localhost:8787/v1/audio/speech" \
+curl -X POST "https://tts.xuerk.com/v1/audio/speech" \
   -F "file=@article.txt" -F "voice=zh-CN-YunxiNeural" -F "speed=1.2" \
   --output speech.mp3
 ```
@@ -121,7 +123,7 @@ phoneme、lang、audio 等更多能力请使用 SSML 模式。
 `POST /v1/audio/transcriptions`，`multipart/form-data`，返回 JSON。
 
 ```bash
-curl -X POST "http://localhost:8787/v1/audio/transcriptions" \
+curl -X POST "https://tts.xuerk.com/v1/audio/transcriptions" \
   -F "file=@audio.mp3" \
   -F "token=your-siliconflow-token"   # 可选，不传则使用内置 Token
 ```
