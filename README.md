@@ -65,10 +65,63 @@ npx wrangler deploy         # 或 npm run deploy
 部署方通过 `npx wrangler secret put API_KEYS` 配置 key（多个用英文逗号分隔）后，第三方调用必须带请求头：
 
 ```bash
--H "Authorization: Bearer your-api-key"
+curl -X POST "https://tts.xuerk.com/v1/audio/speech" \
+  -H "Authorization: Bearer $TTS_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"input": "你好", "voice": "zh-CN-XiaoxiaoNeural"}' \
+  --output speech.mp3
 ```
 
-缺少或错误时返回 `401`（`code: "invalid_api_key"`）。本站网页前端发出的同源请求不需要 key；未配置 `API_KEYS` 时不做校验。所有 `/v1/*` 请求另有按 IP 的限流（每分钟 20 次），超出返回 `429`。
+下文其他示例同样加上这一行 `Authorization` 头即可。本站网页前端发出的同源请求不需要 key；未配置 `API_KEYS` 时不做校验。
+
+**Node.js（18+）**
+
+```js
+import { createWriteStream } from "node:fs";
+import { Readable } from "node:stream";
+import { pipeline } from "node:stream/promises";
+
+const res = await fetch("https://tts.xuerk.com/v1/audio/speech", {
+  method: "POST",
+  headers: {
+    Authorization: `Bearer ${process.env.TTS_API_KEY}`,
+    "Content-Type": "application/json"
+  },
+  body: JSON.stringify({ input: "你好", voice: "zh-CN-XiaoxiaoNeural" })
+});
+if (!res.ok) throw new Error(`${res.status}: ${(await res.json()).error.message}`);
+
+// 长文本是流式返回的，边下载边写盘
+await pipeline(Readable.fromWeb(res.body), createWriteStream("speech.mp3"));
+```
+
+**Python**
+
+```python
+import os
+import requests
+
+resp = requests.post(
+    "https://tts.xuerk.com/v1/audio/speech",
+    headers={"Authorization": f"Bearer {os.environ['TTS_API_KEY']}"},
+    json={"input": "你好", "voice": "zh-CN-XiaoxiaoNeural"},
+    stream=True,
+    timeout=30,
+)
+if resp.status_code != 200:
+    raise RuntimeError(f"{resp.status_code}: {resp.json()['error']['message']}")
+
+with open("speech.mp3", "wb") as f:
+    for chunk in resp.iter_content(8192):
+        f.write(chunk)
+```
+
+| 状态码 | `error.code` | 原因 |
+|------|------|------|
+| 401 | `invalid_api_key` | 缺少 key、格式不是 `Bearer <key>`，或 key 不在 `API_KEYS` 中 |
+| 429 | `rate_limit_exceeded` | 同一 IP 每分钟超过 20 次请求（所有 `/v1/*` 接口合计） |
+
+API key 只应放在服务端，写进网页、App 或公开仓库即等于公开。
 
 ### 文字转语音
 
