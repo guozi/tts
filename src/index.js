@@ -6,13 +6,22 @@ import { handleAudioTranscription } from "./transcription.js";
 
 export default {
     async fetch(request, env, ctx) {
-        return handleRequest(request);
+        return handleRequest(request, env);
     }
 };
 
-async function handleRequest(request) {
+async function handleRequest(request, env) {
     if (request.method === "OPTIONS") {
         return handleOptions(request);
+    }
+
+    // 按客户端 IP 限流（binding 见 wrangler.toml；未配置时跳过）
+    if (env.LIMITER) {
+        const ip = request.headers.get("cf-connecting-ip") || "unknown";
+        const { success } = await env.LIMITER.limit({ key: ip });
+        if (!success) {
+            return jsonError(429, "请求频率过高，请稍后再试", "rate_limit_error", null, "rate_limit_exceeded");
+        }
     }
 
     const path = new URL(request.url).pathname;

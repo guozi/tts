@@ -7,11 +7,27 @@ compatibility_flags = ["nodejs_compat"]
 [assets]
 directory = "./public"
 
+# 按 IP 限流：每个 IP 每 60 秒最多 20 次 /v1/* 请求（period 只能是 10 或 60）
+# 计数按数据中心独立、最终一致，仅用于防刷；namespace_id 账号内唯一即可
+# 注意：ratelimits 不会被 [env.*] 继承，各环境需单独声明
+[[ratelimits]]
+name = "LIMITER"
+namespace_id = "1001"
+simple = { limit = 20, period = 60 }
+
 [env.production]
 name = "tts-voice-magic"
+[[env.production.ratelimits]]
+name = "LIMITER"
+namespace_id = "1001"
+simple = { limit = 20, period = 60 }
 
 [env.staging]
 name = "tts-voice-magic-staging"
+[[env.staging.ratelimits]]
+name = "LIMITER"
+namespace_id = "1002"
+simple = { limit = 20, period = 60 }
 
 # 变量配置（如果需要的话）
 [vars]
