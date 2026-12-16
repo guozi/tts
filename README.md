@@ -162,6 +162,11 @@ curl -X POST "https://your-worker.workers.dev/v1/audio/transcriptions" \
 | `pitch` | string | `"0"` | 音调 (-50 到 50) |
 | `style` | string | `"general"` | 语音风格 |
 | `volume` | string | `"0"` | 音量调节 |
+| `ssml` | string | - | 完整 SSML 文档（≤8KB）。提供时忽略其他参数，原样发送给 Edge TTS |
+
+`input` 中可插入内联指令，如 `[pause:500ms]`、`[emphasis:strong]重点[/emphasis]`、`[rate:slow]…[/rate]`、`[pitch:+10Hz]…[/pitch]`、`[volume:loud]…[/volume]`、`[style:cheerful]…[/style]`、`[say-as:digits]123[/say-as]`、`[sub:北京]bj[/sub]`。无效或未闭合的指令按原文朗读。网页上点击「指令用法」可查看完整速查卡。
+
+`voice` 支持中、英、日、韩、法、德、西、俄共 114 种 Edge TTS 语音（见网页下拉列表）。
 
 ### 🎧 语音转文字 API 参数
 
@@ -192,7 +197,7 @@ curl -X POST "https://your-worker.workers.dev/v1/audio/transcriptions" \
 ## 🛠️ 技术架构
 
 ### 🔧 核心技术
-- **前端**: 现代化 HTML5 + CSS3 + 原生JavaScript
+- **前端**: 原生 HTML5 + CSS3 + JavaScript（ES modules，无构建步骤），由 Workers Assets 静态托管
 - **后端**: Cloudflare Workers（边缘计算）
 - **TTS引擎**: Microsoft Edge TTS（20+种中文语音）
 - **STT引擎**: 硅基流动 FunAudioLLM/SenseVoiceSmall
@@ -246,19 +251,34 @@ curl -X POST "https://your-worker.workers.dev/v1/audio/transcriptions" \
 # 克隆项目
 git clone <your-repo>
 
-# 安装 Wrangler CLI
-npm install -g wrangler
+# 本地开发（无需安装依赖，npx 会自动拉取 Wrangler）
+npx wrangler dev        # 或 npm run dev，访问 http://localhost:8787
 
-# 本地开发
-wrangler dev
+# 运行单元测试（Node.js 18+）
+npm test
+
+# 部署
+npx wrangler deploy     # 或 npm run deploy
 ```
 
 ### 项目结构
 
 ```
-├── index.js          # 主要代码文件
-├── README.md         # 项目文档
-└── wrangler.toml     # Cloudflare Workers 配置
+├── src/                  # Cloudflare Worker（只处理 /v1/* API）
+│   ├── index.js          # 入口与路由
+│   ├── tts.js            # Edge TTS 合成、文本分块、SSML 模式
+│   ├── markers.js        # 文本内联指令 [pause:500ms] 等 → SSML
+│   ├── edge-auth.js      # Edge TTS 鉴权 token 获取与缓存
+│   ├── upload.js         # txt 文件上传转语音
+│   ├── transcription.js  # 语音转文字（硅基流动）
+│   └── http.js           # CORS 与错误响应工具
+├── public/               # 静态前端（Workers Assets 托管）
+│   ├── index.html
+│   ├── css/styles.css
+│   └── js/               # ES modules：main / tts / transcription / player / markers / i18n / ui / api / options
+├── test/                 # node:test 单元测试
+├── package.json
+└── wrangler.toml         # Cloudflare Workers 配置
 ```
 
 ## 🤝 贡献
