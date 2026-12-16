@@ -1,330 +1,174 @@
-# 🎙️ VoiceCraft - AI驱动的语音处理平台
+# VoiceCraft
 
-一个功能强大的AI语音处理平台，集成了文字转语音(TTS)和语音转文字(STT)双向功能。基于Microsoft Edge TTS和硅基流动API，支持20+种语音选项，为用户提供完整的语音处理解决方案。
->
-> 直接使用: https://tts.wangwangit.com
+基于 Cloudflare Workers 的语音处理服务：文字转语音（Microsoft Edge TTS）+ 语音转文字（硅基流动 SenseVoice），附带网页界面，API 兼容 OpenAI 格式。
 
-<img width="2512" height="1284" alt="image" src="https://github.com/user-attachments/assets/570961ef-b189-480f-833e-7877ce38f19d" />
+## 目录
 
+- [功能](#功能)
+- [快速开始](#快速开始)
+- [API](#api)
+  - [文字转语音](#文字转语音)
+  - [文本指令](#文本指令)
+  - [语音转文字](#语音转文字)
+  - [错误格式](#错误格式)
+- [项目结构](#项目结构)
+- [限制与说明](#限制与说明)
+- [许可证](#许可证)
 
-## ✨ 特性
+## 功能
 
-### 🎯 核心功能
-- 🗣️ **文字转语音(TTS)** - 基于Microsoft Edge TTS，支持20+种中文语音
-- 🎧 **语音转文字(STT)** - 集成硅基流动API，高精度语音识别
-- 🔄 **双向处理** - 智能模式切换，语音与文字无缝转换
-- 🌍 **多语言支持** - 支持中文、英文、日文、韩文、西班牙文、法文、德文、俄文
+**文字转语音**
 
-### 🎨 用户体验
-- ⚡ **秒速生成** - 快速生成高质量语音文件和转录文本
-- 🆓 **完全免费** - 无需注册，无使用限制
-- 📱 **响应式设计** - 完美适配桌面端和移动端
-- 🎛️ **丰富参数** - 支持语速、音调、语音风格等多种调节
-- 📥 **支持下载** - 生成的音频可直接下载为 MP3 格式
-- 📋 **便捷操作** - 转录结果可复制、编辑，支持转为语音功能
+- 114 种语音，覆盖中、英、日、韩、法、德、西、俄 8 种语言
+- 语速 0.25–3.0x、音调 -50~+50Hz 连续可调，11 种说话风格（风格仅对部分中文语音生效）
+- 三种输入方式：手动输入、上传 txt 文件、直接提交 SSML
+- 文本内联指令：在文本中插入 `[pause:500ms]`、`[emphasis]…[/emphasis]` 等控制停顿、重音、语速等
+- 长文本自动分段并行合成，第一段完成即开始流式返回，网页端边下载边播放
+- 输出 MP3，可在线播放（波形进度条）与下载
 
-### 🔧 技术特性
-- 🔗 **API 兼容** - 兼容 OpenAI TTS API 格式
-- 🎵 **多音频格式** - 支持mp3、wav、m4a、flac、aac等9种音频格式
-- 🔐 **灵活配置** - 支持默认Token和自定义Token配置
-- 🎨 **现代化UI** - 优雅的卡片式设计，直观的模式切换
+**语音转文字**
 
-## 🚀 一键部署
+- 支持 mp3、wav、m4a、flac、aac、ogg、webm、amr、3gp，最大 10MB
+- 可使用内置 Token 或自己的硅基流动 Token
+- 转录结果可复制、编辑，或一键转为语音
 
-### 点击按钮，一键部署到 CloudFlare Workers,
+**网页界面**
 
-[![Deploy to Cloudflare Workers](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/wangwangit/tts)
+- 8 种界面语言，自动识别浏览器语言
+- 浅色 / 深色主题，适配移动端，支持键盘操作
 
+## 快速开始
 
-
-## 🎯 使用方法
-
-### 🌐 网页界面使用
-
-#### 文字转语音模式
-1. 访问部署后的 Worker 域名
-2. 确保当前为"文字转语音"模式（默认模式）
-3. 选择输入方式：手动输入或上传txt文件
-4. 在文本框中输入要转换的文字，或上传txt文件
-5. 选择喜欢的语音、语速、音调、语音风格等参数
-6. 点击"开始生成语音"按钮
-7. 播放生成的音频或下载 MP3 文件
-
-#### 语音转文字模式
-1. 点击页面顶部的"语音转文字"按钮切换模式
-2. 上传音频文件（支持mp3、wav、m4a等9种格式，最大10MB）
-3. 选择Token配置：使用默认Token或输入自定义硅基流动Token
-4. 点击"开始语音转录"按钮
-5. 查看转录结果，支持复制、编辑或直接转为语音
-
-#### 🌍 多语言切换
-- 点击右上角的语言切换器
-- 支持中文、English、日本語、한국어、Español、Français、Deutsch、Русский
-- 自动记住用户的语言偏好
-
-### 🔌 API 调用
-
-#### 文字转语音 API
-
-```javascript
-// JavaScript 调用示例
-const response = await fetch('https://your-worker.workers.dev/v1/audio/speech', {
-    method: 'POST',
-    headers: {
-        'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-        input: "你好，这是一个测试",
-        voice: "zh-CN-XiaoxiaoNeural",
-        speed: 1.0,
-        pitch: "0",
-        style: "general"
-    })
-});
-
-const audioBlob = await response.blob();
-```
+需要 Node.js 18+。项目没有运行时依赖，也没有构建步骤。
 
 ```bash
-# cURL 调用示例
-curl -X POST "https://your-worker.workers.dev/v1/audio/speech" \
+# 本地开发，访问 http://localhost:8787
+npx wrangler dev            # 或 npm run dev
+
+# 运行单元测试
+npm test
+
+# 部署到 Cloudflare Workers（首次需 npx wrangler login）
+npx wrangler deploy         # 或 npm run deploy
+```
+
+部署环境在 `wrangler.toml` 中定义，可用 `--env staging` / `--env production` 指定。
+
+## API
+
+所有接口都支持 CORS。
+
+### 文字转语音
+
+`POST /v1/audio/speech`，返回 `audio/mpeg`。
+
+**JSON 请求**
+
+```bash
+curl -X POST "http://localhost:8787/v1/audio/speech" \
   -H "Content-Type: application/json" \
-  -d '{
-    "input": "你好，这是一个测试",
-    "voice": "zh-CN-XiaoxiaoNeural",
-    "speed": 1.0,
-    "pitch": "0",
-    "style": "general"
-  }' \
+  -d '{"input": "你好，这是一个测试", "voice": "zh-CN-XiaoxiaoNeural", "speed": 1.0, "pitch": "0", "style": "general"}' \
   --output speech.mp3
 ```
 
-#### 语音转文字 API
+| 参数 | 类型 | 默认值 | 说明 |
+|------|------|--------|------|
+| `input` | string | — | 要转换的文本，可包含[文本指令](#文本指令) |
+| `voice` | string | `zh-CN-XiaoxiaoNeural` | Edge TTS 语音名，如 `en-US-JennyNeural`、`ja-JP-NanamiNeural` |
+| `speed` | number | `1.0` | 语速倍率 |
+| `pitch` | string | `"0"` | 音调偏移（Hz） |
+| `volume` | string | `"0"` | 音量偏移（`0.5` 表示 +50%） |
+| `style` | string | `general` | 说话风格：`general` `assistant` `chat` `customerservice` `newscast` `affectionate` `calm` `cheerful` `gentle` `lyrical` `serious` |
+| `ssml` | string | — | 完整 SSML 文档（≤8KB）。提供时忽略上面所有参数，原样发送给 Edge TTS |
 
-```javascript
-// JavaScript 调用示例
-const formData = new FormData();
-formData.append('file', audioFile); // 音频文件
-formData.append('token', 'your-siliconflow-token'); // 可选，不提供则使用默认token
+SSML 至少需要包含 `<speak>` 根元素和 `<voice name="…">`：
 
-const response = await fetch('https://your-worker.workers.dev/v1/audio/transcriptions', {
-    method: 'POST',
-    body: formData
-});
-
-const result = await response.json();
-console.log(result.text); // 转录结果
+```json
+{ "ssml": "<speak version=\"1.0\" xmlns=\"http://www.w3.org/2001/10/synthesis\" xml:lang=\"zh-CN\"><voice name=\"zh-CN-YunxiNeural\">你好<break time=\"500ms\"/>世界</voice></speak>" }
 ```
 
+**上传 txt 文件**
+
 ```bash
-# cURL 调用示例
-curl -X POST "https://your-worker.workers.dev/v1/audio/transcriptions" \
+curl -X POST "http://localhost:8787/v1/audio/speech" \
+  -F "file=@article.txt" -F "voice=zh-CN-YunxiNeural" -F "speed=1.2" \
+  --output speech.mp3
+```
+
+文件需为 `.txt` 或 `text/*`，最大 500KB、10000 字符。其余参数同 JSON 请求（不支持 `ssml`）。
+
+**长文本**：超过 300 字时，按长度自动分为约 8 段（每段 300–1500 字，最多 40 段）并行合成。第一段完成后即以分块传输（`Transfer-Encoding: chunked`）按顺序返回音频；若之后某段失败，响应流会中断。
+
+### 文本指令
+
+在 `input` 中插入以下标记。格式为 `[名称:值]内容[/名称]`，`pause` 为自闭合。参数非法、未闭合或交叉嵌套的标记会按原文朗读，不会报错。
+
+| 指令 | 示例 | 取值 |
+|------|------|------|
+| 停顿 | `[pause:500ms]` `[pause:1.5s]` `[pause:strong]` `[pause]` | 毫秒或秒（最长 5 秒），或 `x-weak` ~ `x-strong` |
+| 重音 | `[emphasis:strong]重点[/emphasis]` | `reduced` `moderate` `strong` `x-strong`，可省略 |
+| 语速 | `[rate:slow]…[/rate]` | `x-slow` ~ `x-fast`，或 `±N%` |
+| 音调 | `[pitch:+10Hz]…[/pitch]` | `x-low` ~ `x-high`，或 `±NHz` / `±N%` / `±Nst` |
+| 音量 | `[volume:loud]…[/volume]` | `silent` ~ `x-loud`，或 `±NdB` / `±N%` |
+| 情感风格 | `[style:cheerful,1.5]…[/style]` | 风格名，可选强度 0.01–2.0（仅部分中文语音） |
+| 读法 | `[say-as:telephone]13800138000[/say-as]` | `digits` `telephone` `date` `time` `characters` `cardinal` `ordinal` 等 |
+| 替换读音 | `[sub:北京]bj[/sub]` | 实际朗读的文字 |
+
+phoneme、lang、audio 等更多能力请使用 SSML 模式。
+
+### 语音转文字
+
+`POST /v1/audio/transcriptions`，`multipart/form-data`，返回 JSON。
+
+```bash
+curl -X POST "http://localhost:8787/v1/audio/transcriptions" \
   -F "file=@audio.mp3" \
-  -F "token=your-siliconflow-token"
+  -F "token=your-siliconflow-token"   # 可选，不传则使用内置 Token
 ```
 
-## 🎨 支持的语音
-
-### 女声
-- `zh-CN-XiaoxiaoNeural` - 晓晓 (温柔)
-- `zh-CN-XiaoyiNeural` - 晓伊 (甜美)
-- `zh-CN-XiaochenNeural` - 晓辰 (知性)
-- `zh-CN-XiaohanNeural` - 晓涵 (优雅)
-- `zh-CN-XiaomengNeural` - 晓梦 (梦幻)
-- `zh-CN-XiaomoNeural` - 晓墨 (文艺)
-- `zh-CN-XiaoqiuNeural` - 晓秋 (成熟)
-- `zh-CN-XiaoruiNeural` - 晓睿 (智慧)
-- `zh-CN-XiaoshuangNeural` - 晓双 (活泼)
-- `zh-CN-XiaoxuanNeural` - 晓萱 (清新)
-- `zh-CN-XiaoyanNeural` - 晓颜 (柔美)
-- `zh-CN-XiaoyouNeural` - 晓悠 (悠扬)
-- `zh-CN-XiaozhenNeural` - 晓甄 (端庄)
-
-### 男声
-- `zh-CN-YunxiNeural` - 云希 (清朗)
-- `zh-CN-YunyangNeural` - 云扬 (阳光)
-- `zh-CN-YunjianNeural` - 云健 (稳重)
-- `zh-CN-YunfengNeural` - 云枫 (磁性)
-- `zh-CN-YunhaoNeural` - 云皓 (豪迈)
-- `zh-CN-YunxiaNeural` - 云夏 (热情)
-- `zh-CN-YunyeNeural` - 云野 (野性)
-- `zh-CN-YunzeNeural` - 云泽 (深沉)
-
-## ⚙️ API 参数
-
-### 🗣️ 文字转语音 API 参数
-
-| 参数 | 类型 | 默认值 | 说明 |
-|------|------|--------|------|
-| `input` | string | - | 要转换的文本内容（必填） |
-| `voice` | string | `zh-CN-XiaoxiaoNeural` | 语音选择 |
-| `speed` | number | `1.0` | 语速 (0.5-2.0) |
-| `pitch` | string | `"0"` | 音调 (-50 到 50) |
-| `style` | string | `"general"` | 语音风格 |
-| `volume` | string | `"0"` | 音量调节 |
-| `ssml` | string | - | 完整 SSML 文档（≤8KB）。提供时忽略其他参数，原样发送给 Edge TTS |
-
-`input` 中可插入内联指令，如 `[pause:500ms]`、`[emphasis:strong]重点[/emphasis]`、`[rate:slow]…[/rate]`、`[pitch:+10Hz]…[/pitch]`、`[volume:loud]…[/volume]`、`[style:cheerful]…[/style]`、`[say-as:digits]123[/say-as]`、`[sub:北京]bj[/sub]`。无效或未闭合的指令按原文朗读。网页上点击「指令用法」可查看完整速查卡。
-
-`voice` 支持中、英、日、韩、法、德、西、俄共 114 种 Edge TTS 语音（见网页下拉列表）。
-
-### 🎧 语音转文字 API 参数
-
-| 参数 | 类型 | 默认值 | 说明 |
-|------|------|--------|------|
-| `file` | File | - | 音频文件（必填，支持多种格式） |
-| `token` | string | 默认内置 | 硅基流动API Token（可选） |
-
-#### 支持的音频格式
-- **文件格式**: mp3, wav, m4a, flac, aac, ogg, webm, amr, 3gp
-- **文件大小**: 最大 10MB
-- **模型**: FunAudioLLM/SenseVoiceSmall（自动使用）
-
-### 支持的语音风格
-
-- `general` - 通用风格
-- `assistant` - 智能助手
-- `chat` - 聊天对话
-- `customerservice` - 客服专业
-- `newscast` - 新闻播报
-- `affectionate` - 亲切温暖
-- `calm` - 平静舒缓
-- `cheerful` - 愉快欢乐
-- `gentle` - 温和柔美
-- `lyrical` - 抒情诗意
-- `serious` - 严肃正式
-
-## 🛠️ 技术架构
-
-### 🔧 核心技术
-- **前端**: 原生 HTML5 + CSS3 + JavaScript（ES modules，无构建步骤），由 Workers Assets 静态托管
-- **后端**: Cloudflare Workers（边缘计算）
-- **TTS引擎**: Microsoft Edge TTS（20+种中文语音）
-- **STT引擎**: 硅基流动 FunAudioLLM/SenseVoiceSmall
-- **国际化**: 内置8种语言支持，自动检测浏览器语言
-
-### 🎨 设计架构
-- **设计系统**: CSS变量 + 响应式布局
-- **UI框架**: 无依赖，纯原生实现
-- **交互设计**: 双向模式切换，直观的用户体验
-- **API设计**: RESTful API，兼容OpenAI格式
-
-### 🔒 安全与性能
-- **无服务器**: 基于Cloudflare Workers，全球边缘部署
-- **数据安全**: 所有处理在边缘完成，无数据存储
-- **高可用**: 全球CDN加速，99.9%可用性
-- **零配置**: 开箱即用，无需额外配置
-
-## 🎨 设计特色
-
-### 🎯 用户界面
-- **双模式设计**: 水平布局的模式切换器，消除界面空白
-- **现代化 UI**: 采用简洁的卡片式设计
-- **国际化界面**: 8种语言无缝切换，右上角语言选择器
-- **响应式布局**: 完美适配各种设备尺寸
-- **微交互**: 丰富的悬停效果和动画
-
-### 🎨 视觉体验
-- **统一风格**: 新旧功能视觉一致，无违和感
-- **智能切换**: 根据模式动态显示相关界面元素
-- **无渐变设计**: 使用纯色设计，更加专业
-- **可访问性**: 支持键盘导航和屏幕阅读器
-
-## 📱 移动端优化
-
-### 🔄 适配策略
-- **模式切换**: 移动端垂直布局，桌面端水平布局
-- **触摸友好**: 按钮尺寸针对移动端优化
-- **文件上传**: 支持拖拽和点击两种方式
-- **性能优化**: 针对移动设备的网络和性能优化
-
-### 📋 功能适配
-- **音频上传**: 移动端优化的文件选择界面
-- **结果展示**: 移动端友好的转录结果展示
-- **语言切换**: 移动端下拉菜单适配
-
-## 🔧 开发
-
-### 本地开发
-
-```bash
-# 克隆项目
-git clone <your-repo>
-
-# 本地开发（无需安装依赖，npx 会自动拉取 Wrangler）
-npx wrangler dev        # 或 npm run dev，访问 http://localhost:8787
-
-# 运行单元测试（Node.js 18+）
-npm test
-
-# 部署
-npx wrangler deploy     # 或 npm run deploy
+```json
+{ "text": "转录结果" }
 ```
 
-### 项目结构
+请求转发到硅基流动 API，模型为 `FunAudioLLM/SenseVoiceSmall`。
 
+### 错误格式
+
+错误响应与 OpenAI 一致：
+
+```json
+{ "error": { "message": "文本内容为空", "type": "api_error", "param": null, "code": "edge_tts_error" } }
 ```
-├── src/                  # Cloudflare Worker（只处理 /v1/* API）
+
+## 项目结构
+
+```text
+├── src/                  # Cloudflare Worker，只处理 /v1/* API
 │   ├── index.js          # 入口与路由
-│   ├── tts.js            # Edge TTS 合成、文本分块、SSML 模式
-│   ├── markers.js        # 文本内联指令 [pause:500ms] 等 → SSML
+│   ├── tts.js            # Edge TTS 合成、自适应分段、并发与流式返回、SSML 模式
+│   ├── markers.js        # 文本指令 → SSML
 │   ├── edge-auth.js      # Edge TTS 鉴权 token 获取与缓存
 │   ├── upload.js         # txt 文件上传转语音
 │   ├── transcription.js  # 语音转文字（硅基流动）
-│   └── http.js           # CORS 与错误响应工具
-├── public/               # 静态前端（Workers Assets 托管）
+│   └── http.js           # CORS 与错误响应
+├── public/               # 静态前端，由 Workers Assets 托管
 │   ├── index.html
 │   ├── css/styles.css
-│   └── js/               # ES modules：main / tts / transcription / player / markers / i18n / ui / api / options
+│   └── js/               # 原生 ES modules
 ├── test/                 # node:test 单元测试
 ├── package.json
-└── wrangler.toml         # Cloudflare Workers 配置
+└── wrangler.toml
 ```
 
-## 🤝 贡献
+请求命中 `public/` 中的文件时由 Workers Assets 直接返回（包括 `/`），其余请求进入 Worker。
 
-欢迎提交 Issue 和 Pull Request！
+## 限制与说明
 
-## 📄 许可证
+- 文字转语音使用的是 Microsoft Edge 的非公开接口，可能随时变更或限流。高并发时若频繁出现 429，可调小 `src/tts.js` 中的 `CONCURRENCY`。
+- Cloudflare Workers 单次请求的子请求数有限，因此单次文本最多分为 40 段。
+- 语音转文字的内置 Token 写在 `src/transcription.js` 中，额度用尽或失效后需要自行提供 Token。
+- 本项目仅供个人学习与非商业用途；语音技术与音频版权归属原技术方。
 
-MIT License
+## 许可证
 
-## 🌟 更新日志
-
-### v2.0.0 - 重大更新
-- 🎉 **新增语音转文字功能** - 集成硅基流动API，支持高精度语音识别
-- 🌍 **多语言国际化** - 支持8种语言，自动检测浏览器语言
-- 🎨 **品牌升级** - 更名为VoiceCraft，全新的AI语音处理平台
-- 🔄 **双向处理** - 智能模式切换，语音与文字无缝转换
-- 📱 **界面优化** - 水平布局的模式切换器，更好的空间利用
-- 🔧 **错误修复** - 修复文本包含特殊字符时的XML转义问题
-
-### v1.x.x - 历史版本
-- 基础的文字转语音功能
-- Microsoft Edge TTS集成
-- 响应式设计
-
-## 🙏 致谢
-
-- **Microsoft Edge TTS** - 提供高质量的语音合成服务
-- **硅基流动** - 提供先进的语音识别API
-- **Cloudflare Workers** - 提供无服务器计算平台
-- **开源社区** - 感谢所有贡献者和用户的支持
-
-## 📞 联系我们
-
-关注公众号「一只会飞的旺旺」获取更多 AI 工具和技术分享：
-
-- 🔥 最新 AI 工具推荐和使用教程
-- 🚀 前沿技术解析和实战案例  
-- 💎 独家资源和工具源码分享
-- 💬 技术问题答疑和交流社群
-
----
-
-**🎙️ VoiceCraft - 让语音处理更智能，让创意更有声音！** 
-
-*从文字到语音，从语音到文字，AI驱动的完整语音处理解决方案。*
-
-
-
+[MIT](LICENSE)
