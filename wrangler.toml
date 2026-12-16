@@ -32,6 +32,8 @@ simple = { limit = 20, period = 60 }
 # 变量配置（如果需要的话）
 [vars]
 # 可以在这里添加环境变量
+# 敏感值用 `npx wrangler secret put API_KEYS --env production` 设置（多个 key 用英文逗号分隔）
+# 配置后第三方调用必须带 Authorization: Bearer <api-key>，同源网页请求不受影响
 
 # 如果需要 KV 存储（可选）
 # [[kv_namespaces]]

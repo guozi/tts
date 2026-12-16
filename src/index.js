@@ -3,6 +3,7 @@ import { makeCORSHeaders, jsonError } from "./http.js";
 import { synthesize, synthesizeSsml, validateSsml } from "./tts.js";
 import { handleFileUpload } from "./upload.js";
 import { handleAudioTranscription } from "./transcription.js";
+import { checkAuth } from "./auth.js";
 
 export default {
     async fetch(request, env, ctx) {
@@ -23,6 +24,10 @@ async function handleRequest(request, env) {
             return jsonError(429, "请求频率过高，请稍后再试", "rate_limit_error", null, "rate_limit_exceeded");
         }
     }
+
+    // 先限流再鉴权，错误 key 的尝试也计入次数
+    const denied = checkAuth(request, env);
+    if (denied) return denied;
 
     const path = new URL(request.url).pathname;
 

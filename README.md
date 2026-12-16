@@ -60,6 +60,16 @@ npx wrangler deploy         # 或 npm run deploy
 
 以下示例使用生产域名 `https://tts.xuerk.com`，本地开发时替换为 `http://localhost:8787`。所有接口都支持 CORS。
 
+### 鉴权
+
+部署方通过 `npx wrangler secret put API_KEYS` 配置 key（多个用英文逗号分隔）后，第三方调用必须带请求头：
+
+```bash
+-H "Authorization: Bearer your-api-key"
+```
+
+缺少或错误时返回 `401`（`code: "invalid_api_key"`）。本站网页前端发出的同源请求不需要 key；未配置 `API_KEYS` 时不做校验。所有 `/v1/*` 请求另有按 IP 的限流（每分钟 20 次），超出返回 `429`。
+
 ### 文字转语音
 
 `POST /v1/audio/speech`，返回 `audio/mpeg`。
